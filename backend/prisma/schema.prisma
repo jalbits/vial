@@ -1,0 +1,133 @@
+// ---------------------------------------------------------------------------------------------
+// Mapa del cliente Prisma sobre la base VIAL (vial_rtf6). Generado con `prisma db pull` y ajustado.
+// LA BASE DE DATOS ES LA FUENTE DE VERDAD: este archivo NO se usa con `prisma migrate`.
+// Los CHECK, el índice único parcial uq_un_conductor_por_vehiculo (RN09) y la llave foránea compuesta
+// viven en el DDL del proyecto (04-sql/ y Trabajo8/fase2-regeneracion/01-ajuste-modelo.sql).
+// Ajuste manual: `db pull` interpreta el índice parcial como @unique simple sobre persona.id_vehiculo
+// y vuelve 1 a 1 la relación vehiculo-persona. Se quitó: un vehículo tiene varias personas y solo
+// un CONDUCTOR (esa unicidad la exige la base, no el cliente).
+// ---------------------------------------------------------------------------------------------
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model agente {
+  id_agente       Int         @id @default(autoincrement())
+  codigo_agente   String      @unique @db.VarChar(20)
+  nombre_completo String      @db.VarChar(100)
+  entidad         String      @db.VarChar(20)
+  siniestro       siniestro[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model barrio {
+  id_barrio              Int                      @id @default(autoincrement())
+  nombre                 String                   @unique @db.VarChar(60)
+  historial_intervencion historial_intervencion[]
+  siniestro              siniestro[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model factor {
+  id_factor   Int         @id @default(autoincrement())
+  codigo_ipat String      @unique @db.Char(3)
+  nombre      String      @db.VarChar(80)
+  categoria   String      @db.VarChar(25)
+  hipotesis   hipotesis[]
+}
+
+model hipotesis {
+  radicado  String    @db.VarChar(20)
+  id_factor Int
+  factor    factor    @relation(fields: [id_factor], references: [id_factor], onDelete: NoAction, onUpdate: NoAction)
+  siniestro siniestro @relation(fields: [radicado], references: [radicado], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([radicado, id_factor])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model historial_intervencion {
+  id_intervencion Int       @id @default(autoincrement())
+  id_via          Int?
+  id_barrio       Int?
+  tipo            String    @db.VarChar(25)
+  descripcion     String    @db.VarChar(200)
+  fecha_inicio    DateTime  @db.Date
+  fecha_fin       DateTime? @db.Date
+  costo           Decimal?  @db.Decimal(14, 2)
+  barrio          barrio?   @relation(fields: [id_barrio], references: [id_barrio], onDelete: NoAction, onUpdate: NoAction)
+  via             via?      @relation(fields: [id_via], references: [id_via], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model persona {
+  id_persona               Int       @id @default(autoincrement())
+  radicado                 String    @db.VarChar(20)
+  id_vehiculo              Int?
+  rol                      String    @db.VarChar(11)
+  edad                     Int?      @db.SmallInt
+  sexo                     String?   @db.VarChar(15)
+  usaba_proteccion         Boolean?
+  estado                   String    @db.VarChar(9)
+  dias_hasta_fallecimiento Int?      @db.SmallInt
+  vehiculo                 vehiculo? @relation(fields: [id_vehiculo, radicado], references: [id_vehiculo, radicado], onDelete: NoAction, onUpdate: NoAction, map: "fk_persona_vehiculo_mismo_siniestro")
+  siniestro                siniestro @relation(fields: [radicado], references: [radicado], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model siniestro {
+  radicado        String      @id @db.VarChar(20)
+  fecha           DateTime    @db.Date
+  hora            DateTime?   @db.Time(6)
+  direccion       String?     @db.VarChar(150)
+  latitud         Decimal?    @db.Decimal(9, 6)
+  longitud        Decimal?    @db.Decimal(9, 6)
+  clase           String?     @db.VarChar(20)
+  gravedad        String      @db.VarChar(12)
+  diseno          String?     @db.VarChar(15)
+  origen_registro String      @default("IPAT") @db.VarChar(9)
+  id_barrio       Int?
+  id_via          Int?
+  id_agente       Int?
+  hipotesis       hipotesis[]
+  persona         persona[]
+  agente          agente?     @relation(fields: [id_agente], references: [id_agente], onDelete: NoAction, onUpdate: NoAction)
+  barrio          barrio?     @relation(fields: [id_barrio], references: [id_barrio], onDelete: NoAction, onUpdate: NoAction)
+  via             via?        @relation(fields: [id_via], references: [id_via], onDelete: NoAction, onUpdate: NoAction)
+  vehiculo        vehiculo[]
+
+  @@index([origen_registro, id_barrio, fecha], map: "ix_siniestro_origen_barrio_fecha")
+  @@index([origen_registro, fecha], map: "ix_siniestro_origen_fecha")
+  @@index([origen_registro, id_via, fecha], map: "ix_siniestro_origen_via_fecha")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model vehiculo {
+  id_vehiculo      Int       @id @default(autoincrement())
+  radicado         String    @db.VarChar(20)
+  clase_vehiculo   String    @db.VarChar(15)
+  placa            String?   @db.VarChar(10)
+  servicio         String?   @db.VarChar(12)
+  se_dio_a_la_fuga Boolean   @default(false)
+  persona          persona[]
+  siniestro        siniestro @relation(fields: [radicado], references: [radicado], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([id_vehiculo, radicado], map: "uq_vehiculo_id_radicado")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model via {
+  id_via                 Int                      @id @default(autoincrement())
+  nombre                 String                   @unique @db.VarChar(80)
+  tipo_via               String?                  @db.VarChar(10)
+  limite_velocidad_kmh   Int?                     @db.SmallInt
+  historial_intervencion historial_intervencion[]
+  siniestro              siniestro[]
+}

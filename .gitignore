@@ -1,0 +1,36 @@
+# Dependencias
+node_modules/
+
+# Compilados y cachés
+.next/
+dist/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Entorno local y secretos (solo se versionan los .env.example)
+.env
+.env.*
+!.env.example
+
+# Código generado (se crea con `npx prisma generate`)
+backend/src/generated/
+
+# Pruebas
+coverage/
+test-results/
+playwright-report/
+
+# Registros
+*.log
+
+# Editor y sistema
+.idea/
+.vscode/
+.DS_Store
+
+# Volcados de bases de datos: los datos no se publican
+*.dump
+*.backup
+*Poblada*.sql

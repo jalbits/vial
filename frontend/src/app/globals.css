@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/*
+  VIAL · sistema de diseño
+  Concepto: señalización vial colombiana. Neutros de asfalto y concreto; el color pertenece al ROL
+  (placa amarilla, azul, verde, blanca, grafito) y solo tiñe el espacio de trabajo de quien entró.
+  Tipografía: Barlow (la familia de la señalética de carretera), normal para texto y condensada para títulos.
+*/
+
+:root {
+  color-scheme: light;
+  --lienzo: #eef0f2;          /* concreto: fondo de la página */
+  --superficie: #ffffff;      /* pintura: tablas, formularios */
+  --superficie-2: #f6f7f8;
+  --tinta: #1b1f24;           /* asfalto */
+  --tinta-2: #4a525b;
+  --tinta-3: #596169;
+  --linea: #d8dce0;
+  --linea-fuerte: #b6bcc3;
+  --foco: #0b5cad;
+  --peligro: #b42318;
+  --peligro-suave: #fdecea;
+  --exito: #0e7a4b;
+  --exito-suave: #e1f3ea;
+  --aviso-suave: #fff6cc;
+
+  /* gráficos (validados con el script del plugin dataviz) */
+  --serie-1: #2a78d6;
+  --serie-2: #eb6834;
+  --barra: #2a78d6;
+  --barra-pista: #e3e7eb;
+
+  /* espacio de trabajo: por defecto, grafito */
+  --rol: #1b1f24;
+  --rol-tinta: #ffffff;
+  --rol-suave: #e8ebee;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-tema="claro"])) {
+    color-scheme: dark;
+    --lienzo: #14171a;
+    --superficie: #1c2025;
+    --superficie-2: #23282e;
+    --tinta: #eceff2;
+    --tinta-2: #b0b8c1;
+    --tinta-3: #8f98a2;
+    --linea: #323840;
+    --linea-fuerte: #4a525b;
+    --foco: #6aa9f0;
+    --peligro: #f0716b;
+    --peligro-suave: #3a1f1d;
+    --exito: #4cc38a;
+    --exito-suave: #16302a;
+    --aviso-suave: #3a3210;
+    --serie-1: #3987e5;
+    --serie-2: #d95926;
+    --barra: #3987e5;
+    --barra-pista: #2a3037;
+    --rol: #eceff2;
+    --rol-tinta: #14171a;
+    --rol-suave: #2a3037;
+  }
+}
+
+/* Placas de rol. data-rol se pone en el contenedor del espacio de trabajo. */
+[data-rol="auxiliar"] { --rol: #f5c400; --rol-tinta: #1b1f24; --rol-suave: #fff6cc; }
+[data-rol="analista"] { --rol: #0b5cad; --rol-tinta: #ffffff; --rol-suave: #e4effa; }
+[data-rol="secretario"] { --rol: #0e7a4b; --rol-tinta: #ffffff; --rol-suave: #e1f3ea; }
+[data-rol="auditor"] { --rol: #3d4852; --rol-tinta: #ffffff; --rol-suave: #e8ebee; }
+[data-rol="admin"] { --rol: #1b1f24; --rol-tinta: #ffffff; --rol-suave: #e8ebee; }
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-tema="claro"])) [data-rol="auxiliar"] { --rol: #f5c400; --rol-tinta: #1b1f24; --rol-suave: #3a3210; }
+  :root:where(:not([data-tema="claro"])) [data-rol="analista"] { --rol: #5aa2ec; --rol-tinta: #0a1b2e; --rol-suave: #162a40; }
+  :root:where(:not([data-tema="claro"])) [data-rol="secretario"] { --rol: #4cc38a; --rol-tinta: #0a2118; --rol-suave: #16302a; }
+  :root:where(:not([data-tema="claro"])) [data-rol="auditor"] { --rol: #b0b8c1; --rol-tinta: #14171a; --rol-suave: #2a3037; }
+  :root:where(:not([data-tema="claro"])) [data-rol="admin"] { --rol: #eceff2; --rol-tinta: #14171a; --rol-suave: #2a3037; }
+}
+
+@theme inline {
+  --color-lienzo: var(--lienzo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-tinta-3: var(--tinta-3);
+  --color-linea: var(--linea);
+  --color-linea-fuerte: var(--linea-fuerte);
+  --color-foco: var(--foco);
+  --color-peligro: var(--peligro);
+  --color-peligro-suave: var(--peligro-suave);
+  --color-exito: var(--exito);
+  --color-exito-suave: var(--exito-suave);
+  --color-aviso-suave: var(--aviso-suave);
+  --color-rol: var(--rol);
+  --color-rol-tinta: var(--rol-tinta);
+  --color-rol-suave: var(--rol-suave);
+  --color-serie-1: var(--serie-1);
+  --color-serie-2: var(--serie-2);
+  --color-barra: var(--barra);
+  --color-barra-pista: var(--barra-pista);
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --radius-placa: 6px;
+  --radius-control: 10px;
+  --radius-panel: 14px;
+}
+
+html { background: var(--lienzo); }
+
+body {
+  background: var(--lienzo);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.005em; line-height: 1.1; }
+
+/* Foco visible para quien navega con teclado */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection { background: var(--rol); color: var(--rol-tinta); }
+
+/* Línea central de calzada: pintura discontinua que se vuelve continua al avanzar */
+.calzada {
+  background-image: repeating-linear-gradient(to right, var(--linea-fuerte) 0 10px, transparent 10px 18px);
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: left bottom;
+}
+.calzada-v {
+  background-image: repeating-linear-gradient(to bottom, var(--linea-fuerte) 0 8px, transparent 8px 14px);
+  background-size: 2px 100%;
+  background-repeat: no-repeat;
+}
+
+/* Avance de navegación: la línea del encabezado se mueve solo mientras se carga una ruta */
+@keyframes marcha { to { background-position-x: 18px; } }
+.calzada-cargando {
+  background-image: repeating-linear-gradient(to right, var(--rol) 0 10px, transparent 10px 18px);
+  animation: marcha 0.5s linear infinite;
+}
+
+dialog::backdrop { background: rgb(15 18 21 / 0.45); backdrop-filter: blur(2px); }
+dialog[open] { animation: entra 0.16s ease-out; }
+@keyframes entra { from { opacity: 0; transform: translateY(6px) scale(0.985); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/* Esqueletos */
+@keyframes brillo { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.esqueleto {
+  background: linear-gradient(100deg, var(--linea) 30%, var(--superficie-2) 50%, var(--linea) 70%);
+  background-size: 200% 100%;
+  animation: brillo 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
